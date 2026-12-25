@@ -1,166 +1,77 @@
-\# CD-001: Production Docker \& Container Security
-
-
-
-\## Project Overview
-
-This project demonstrates a production-oriented Docker workflow using FastAPI, multi-stage Docker builds, BuildKit caching, and container security best practices.
-
-
-
-\## Technologies Used
-
-\- Docker
-
-\- Docker BuildKit
-
-\- Python 3.12
-
-\- FastAPI
-
-\- Alpine Linux
-
-\- Docker Buildx
-
-\- GitHub Actions (planned)
-
-
-
-\## Project Structure
-
-
-
-```text
-
-docker-container-security/
-
-├── app/
-
-│   ├── main.py
-
-│   └── requirements.txt
-
-├── docs/
-
-├── screenshots/
-
-├── .dockerignore
-
-├── Dockerfile
-
-└── README.md
-
-Implemented Features
-
-1\. Multi-Stage Docker Build
-
-\- Used separate builder and runtime stages.
-
-\- Used Python 3.12 Alpine base image.
-
-\- Copied only required application files.
-
-\- Created a dedicated non-root user.
-
-\- Configured container health checks.
-
-\- Added .dockerignore to exclude unnecessary files.
-
-2\. BuildKit Optimization
-
-\- Enabled Docker BuildKit syntax.
-
-\- Implemented pip cache mount.
-
-\- Used Docker Buildx for image builds.
-
-\- Verified cached build layers.
-
-3\. Container Security
-
-\- Application runs as a non-root user.
-
-\- Python bytecode generation is disabled.
-
-\- Unbuffered Python output is enabled.
-
-\- Health check endpoint is configured.
-
-Build the Docker Image
-
-docker buildx build --load -t docker-secure-api:v1.2 .
-
-
-
-
-
-Run the Container
-
-docker run -d --name docker-secure-api -p 8000:8000 docker-secure-api:v1.2
-
-
-
-
-
-API Endpoints
-
-Endpoint	Description
-
-/	Application status
-
-/healthz	Health check
-
-/info	Project information
-
-Security Verification
-
-The following checks were performed:
-
-\- Container health status verified.
-
-\- API endpoints tested successfully.
-
-\- Non-root user verified using docker exec.
-
-\- Invalid route returned HTTP 404.
-
-Image Information
-
-\- Image: docker-secure-api
-
-\- Tags: v1.0, v1.1, v1.2
-
-\- Base image: python:3.12-alpine
-
-\- Reported image content size: approximately 27.5 MB.
-
-\- Docker disk usage: approximately 116 MB.
-
-Project Status
-
-\- \[x] Multi-stage Dockerfile
-
-\- \[x] BuildKit cache mount
-
-\- \[x] Non-root container execution
-
-\- \[x] Health checks
-
-\- \[x] API testing
-
-\- \[x] Container security verification
-
-\- \[ ] Multi-platform image build
-
-\- \[ ] Trivy vulnerability scanning
-
-\- \[ ] Docker Compose environment
-
-\- \[ ] Falco runtime monitoring
-
-\- \[ ] Container registry and image signing
-
-Conclusion
-
-This project demonstrates the fundamentals of building optimized and secure Docker containers using modern containerization practices.
-
+# Production Docker & Container Security
+
+**Project ID:** CD-001  
+**Focus:** DevOps | Docker | Container Security | CI/CD
+
+## Overview
+A production-oriented container security project demonstrating optimized Docker builds, non-root execution, vulnerability scanning, Docker Compose environments, runtime monitoring, and secure container image publishing.
+
+## Technology Stack
+- Docker and Docker Compose
+- Python, FastAPI
+- Nginx
+- PostgreSQL and Redis
+- Trivy vulnerability scanner
+- GitHub Actions
+- GitHub Container Registry (GHCR)
+- Cosign (Sigstore)
+
+## Implementation
+
+### 1. Multi-Stage Docker Build
+- Python 3.12 Alpine base image.
+- Separate builder and runtime stages.
+- BuildKit pip cache mount.
+- Non-root application user.
+- Docker health check.
+- `.dockerignore` configuration.
+
+### 2. Image Security Scanning
+- Trivy vulnerability scanning in GitHub Actions.
+- CRITICAL vulnerability check.
+- CycloneDX SBOM generation.
+- SBOM uploaded as a workflow artifact.
+
+### 3. Docker Compose Environments
+- FastAPI application.
+- PostgreSQL and Redis services.
+- Nginx reverse proxy.
+- Development and production Compose configurations.
+- Health checks and persistent volumes.
+
+### 4. Production Container Security
+- Read-only root filesystem.
+- Dropped Linux capabilities.
+- `no-new-privileges` security option.
+- Restricted Nginx capabilities.
+
+### 5. Runtime Security Monitoring
+- Falco deployed for syscall monitoring.
+- Syscall event capture tested in Docker Desktop WSL2.
+- Runtime rule-trigger evidence remains a follow-up validation item.
+
+### 6. Container Registry and Image Signing
+- Docker image published to GHCR.
+- GitHub Actions automated image publishing.
+- Cosign keyless image signing.
+- Signature successfully verified using the GitHub Actions OIDC identity.
+
+## Container Image
+
+`ghcr.io/trusha-manwar/docker-container-security:latest`
+
+## CI/CD Workflows
+- Docker Build CI
+- Trivy Security Scan
+- Publish Docker Image to GHCR with Cosign signing
+
+All three workflows passed in the latest verified run.
+
+## Verification
+The GHCR image was pulled successfully and its Cosign signature was verified. The signature claims and transparency log checks passed.
+
+## Repository
+[GitHub Repository](https://github.com/Trusha-Manwar/docker-container-security)
+
+## Project Status
+Core Docker, CI/CD, scanning, registry publishing, and image signing implementations are completed. Final documentation and evidence collection are in progress.

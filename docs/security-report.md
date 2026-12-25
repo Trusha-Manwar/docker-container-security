@@ -1,98 +1,67 @@
-\# Docker Security Report
-
-
-
-\## Project
-
-CD-001: Production Docker \& Container Security
-
-
-
-\## Security Measures Implemented
-
-
-
-\### 1. Non-Root Container
-
-The application runs using a dedicated non-root user named `appuser`.
-
-
-
-\### 2. Minimal Base Image
-
-Python 3.12 Alpine is used to reduce the base image footprint.
-
-
-
-\### 3. Multi-Stage Build
-
-Separate builder and runtime stages are used to reduce unnecessary files in the production image.
-
-
-
-\### 4. Health Check
-
-Docker HEALTHCHECK verifies application availability through `/healthz`.
-
-
-
-\### 5. Dependency Management
-
-Python dependencies are maintained in `app/requirements.txt`.
-
-
-
-\## Vulnerability Scanning
-
-
-
-Trivy scanning is configured through GitHub Actions.
-
-
-
-\- Scan target: Docker image
-
-\- Scan types: OS packages and application libraries
-
-\- Severity threshold: CRITICAL
-
-\- Unfixed vulnerabilities: Ignored
-
-
-
-\## SBOM
-
-
-
-A Software Bill of Materials (SBOM) will be generated and documented as part of the vulnerability scanning stage.
-
-
-
-\## Verification Results
-
-
-
-\- Non-root user verified.
-
-\- Health endpoint tested successfully.
-
-\- API endpoints tested successfully.
-
-\- Invalid endpoint returned HTTP 404.
-
-
-
-\## Pending Security Tasks
-
-
-
-\- Execute Trivy scan on GitHub Actions.
-
-\- Generate and review SBOM.
-
-\- Configure runtime monitoring with Falco.
-
-\- Configure seccomp and AppArmor.
-
-\- Configure image signing with Cosign.
-
+# Docker & Container Security Report
+
+**Project ID:** CD-001  
+**Project:** Production Docker & Container Security
+
+## 1. Objective
+To build a secure and production-oriented container workflow using Docker, Docker Compose, vulnerability scanning, runtime monitoring, and signed container images.
+
+## 2. Security Implementations
+
+### Docker Image Security
+- Multi-stage Docker build.
+- Python Alpine runtime image.
+- Non-root user (`appuser`).
+- BuildKit cache mount.
+- Health check configured.
+
+### Vulnerability Management
+- Trivy integrated with GitHub Actions.
+- CRITICAL vulnerability scanning.
+- CycloneDX SBOM generation.
+- SBOM uploaded as a workflow artifact.
+
+### Production Runtime Security
+- Read-only root filesystem.
+- Linux capabilities dropped.
+- `no-new-privileges` enabled.
+- Nginx given only required capabilities.
+
+### Runtime Monitoring
+- Falco 0.45.2 tested in Docker Desktop WSL2.
+- Syscall event capture verified.
+- Zero event drops observed during the initial capture test.
+- Security rule-trigger validation is still pending.
+
+### Registry and Image Signing
+- Image published to GitHub Container Registry.
+- Automated publishing through GitHub Actions.
+- Cosign keyless signing enabled.
+- Local signature verification successful.
+- Transparency log and certificate checks passed.
+
+## 3. CI/CD Validation
+
+| Workflow | Latest Result |
+|---|---|
+| Docker Build CI | Success |
+| Trivy Security Scan | Success |
+| Publish Docker Image to GHCR | Success |
+
+## 4. Container Image
+
+`ghcr.io/trusha-manwar/docker-container-security:latest`
+
+## 5. Verification Results
+- GHCR image pull: Successful.
+- Cosign signature verification: Successful.
+- Docker Compose production services: Started successfully.
+- API health endpoint: Healthy.
+- Production security configuration: Verified.
+
+## 6. Pending Validation
+- Falco custom security-rule trigger evidence.
+- Final screenshots and evidence collection.
+
+## 7. Conclusion
+The project demonstrates container image optimization, automated vulnerability scanning, production Compose security controls, registry publishing, and cryptographic image signing. The core CI/CD and image-signing workflows have been successfully validated.
