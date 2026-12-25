@@ -1,0 +1,11 @@
+- rule: Custom Shell Detection in Container
+  desc: Detect shell execution inside a container
+  condition: >
+    spawned_process and
+    container.id != host and
+    proc.name in (sh, bash, ash, zsh, dash)
+  output: >
+    CUSTOM FALCO ALERT: Shell detected in container
+    (user=%user.name command=%proc.cmdline container_id=%container.id)
+  priority: WARNING
+  tags: [container, process, shell]
