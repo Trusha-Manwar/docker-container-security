@@ -1,9 +1,12 @@
+
+
 # Docker & Container Security Report
 
 **Project ID:** CD-001  
 **Project:** Production Docker & Container Security
 
 ## 1. Objective
+
 To build a secure and production-oriented container workflow using Docker, Docker Compose, vulnerability scanning, runtime monitoring, and signed container images.
 
 ## 2. Security Implementations
@@ -31,7 +34,9 @@ To build a secure and production-oriented container workflow using Docker, Docke
 - Falco 0.45.2 tested in Docker Desktop WSL2.
 - Syscall event capture verified.
 - Zero event drops observed during the initial capture test.
-- Security rule-trigger validation is still pending.
+- Custom Falco rule created to detect shell execution inside containers.
+- Custom security alert successfully triggered and verified.
+- Runtime detection evidence saved in the screenshots directory.
 
 ### Registry and Image Signing
 - Image published to GitHub Container Registry.
@@ -53,15 +58,23 @@ To build a secure and production-oriented container workflow using Docker, Docke
 `ghcr.io/trusha-manwar/docker-container-security:latest`
 
 ## 5. Verification Results
+
 - GHCR image pull: Successful.
 - Cosign signature verification: Successful.
 - Docker Compose production services: Started successfully.
 - API health endpoint: Healthy.
 - Production security configuration: Verified.
+- Falco custom shell detection: Successfully triggered.
 
-## 6. Pending Validation
-- Falco custom security-rule trigger evidence.
-- Final screenshots and evidence collection.
+## 6. Evidence Collection
+
+- GitHub Actions workflow screenshots.
+- Nginx health-check screenshot.
+- Falco custom runtime security alert screenshots.
+- Custom Falco detection rule file: `falco_rules.local.yaml`.
 
 ## 7. Conclusion
-The project demonstrates container image optimization, automated vulnerability scanning, production Compose security controls, registry publishing, and cryptographic image signing. The core CI/CD and image-signing workflows have been successfully validated.
+
+The project demonstrates container image optimization, automated vulnerability scanning, production Compose security controls, runtime threat detection, registry publishing, and cryptographic image signing. The core Docker security implementations and CI/CD workflows have been successfully validated.
+
+
