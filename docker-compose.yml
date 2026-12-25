@@ -1,0 +1,77 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: docker-secure-api-compose
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - secure-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: secure-postgres
+    environment:
+      POSTGRES_DB: securedb
+      POSTGRES_USER: secureuser
+      POSTGRES_PASSWORD: securepass_dev_only
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secureuser -d securedb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - secure-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: secure-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - secure-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: secure-nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - secure-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  secure-network:
+    driver: bridge
