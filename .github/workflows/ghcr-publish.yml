@@ -29,6 +29,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -36,3 +37,12 @@ jobs:
           tags: |
             ghcr.io/trusha-manwar/docker-container-security:latest
             ghcr.io/trusha-manwar/docker-container-security:${{ github.sha }}
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign container image
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes ghcr.io/trusha-manwar/docker-container-security@$DIGEST
